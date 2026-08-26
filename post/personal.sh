@@ -12,11 +12,7 @@ PKGS=(
 # Dotfiles: uncomment and point at your repo.
 # git clone https://github.com/jack-chaudier/dotfiles ~/.dotfiles && ~/.dotfiles/install
 
-# Trackpad palm rejection (omarchy-mac issue #100)
-conf=~/.config/hypr/input.conf
-if [[ -f $conf ]] && ! grep -q disable_while_typing "$conf"; then
-  printf '\ninput {\n  touchpad {\n    disable_while_typing = true\n  }\n}\n' >> "$conf"
-  hyprctl reload >/dev/null 2>&1 || true
-fi
+# Trackpad: omarchy-mac default/hypr/input.lua already sets tap_to_click=false for issue #100.
+# Hyprland config on quattro is Lua (~/.config/hypr/*.lua) — do not append hyprlang blocks.
 
 echo "personal.sh done"

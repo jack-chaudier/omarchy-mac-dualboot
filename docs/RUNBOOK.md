@@ -22,21 +22,23 @@ curl https://asahi-alarm.org/installer-bootstrap.sh | sh
 ```
 (or `bash preflight.sh --go`, which runs the same thing after the checks pass)
 
-Answers:
+Answers (in the order the installer asks):
 | Prompt | Answer |
 |---|---|
-| Resize / partition action | **Resize an existing partition to make space** (macOS volume) |
-| New size for macOS | Enter `-300GB` (i.e. shrink by 300 GB) — the installer shows the resulting macOS size; leave ≥ 38 GB slack |
-| OS to install | **Asahi Alarm Minimal (BTRFS)** — not the Hyprland desktop image; omarchy-mac installs its own |
-| Linux install size | use all the freed space (default) |
-| Confirmations | `y` |
+| Main menu | `r` — Resize an existing partition to make space for a new OS |
+| "Enter the new size for your existing partition" | The **new macOS size**, absolute — `preflight.sh` prints the exact number (container total − 300 GB, e.g. `694GB`). Not a delta. Must leave ≥ used + 38 GB. |
+| "Resizing will free up X" confirm | `y` |
+| "How much space should be allocated to the new OS?" | default (all of it) |
+| "Choose an OS to install" | **Asahi Alarm Minimal (BTRFS)** — not the Hyprland desktop image; omarchy-mac installs its own |
+| "Enter a name for your OS" | `Asahi Alarm` (this is the boot-picker label) |
+| macOS admin password | yours (needed to install the boot objects) |
 
 After it finishes it tells you to **shut down fully**, then **hold the power button** until "Loading startup options", pick the new
-**Asahi Alarm** entry, and follow the on-screen prompts (this is the one-time firmware/boot policy setup: it asks for your macOS
-admin password). It reboots into Linux.
+**Asahi Alarm** entry, and follow the on-screen prompts (one-time boot-policy setup; asks for your macOS admin password again). It
+reboots into Linux.
 
-macOS stays the default boot target. Switch OS: hold power at boot → pick the other one. From Linux, `omarchy-boot-to-macos`
-is provided by omarchy-mac (check `omarchy` menu → System).
+macOS stays the default boot target. To switch OS: hold power at boot and pick the other one. (There is no `boot-to-macos`
+command in omarchy-mac; `asahi-bless` can set the default from Linux if you install it.)
 
 ## Phase 2 — first Linux boot (5 min)
 
@@ -59,17 +61,25 @@ curl -LO https://raw.githubusercontent.com/omarchy-mac/omarchy-mac/quattro/bin/o
 bash omarchy-mac-setup              # defaults: encrypt=yes
 bash omarchy-mac-setup --no-encrypt # skip FDE and the /boot→ESP move
 ```
-Answers:
+Answers (in the order the script asks):
 | Prompt | Answer |
 |---|---|
-| Encrypt the disk? | **Yes** (recommended; passphrase at boot replaces the login password) |
-| Hostname / username / password | yours |
-| "Build packages with no known aarch64 build?" (gum dialog) | **No** (obs-studio compiles for hours then fails) |
+| `Encrypt the disk? [Y/n]` | **Y** (passphrase at boot replaces the login password) |
+| `Username to create` | yours |
+| `Hostname for this machine` | yours |
+| It prints its plan, then `Start? [Y/n]` | **Y** |
+| `passwd` for the new user | choose |
+| "Build packages with no known aarch64 build?" (gum dialog, during the Omarchy step) | **No** (obs-studio compiles for hours then fails) |
 | Disk passphrase | choose at the console during the encrypt boot; the block rewrite can be interrupted and resumes |
 
-It moves `/boot` onto the EFI partition, encrypts root, installs Omarchy, and resumes itself on tty1 across reboots.
-`bash omarchy-mac-setup --status` shows where it is; `--step <name>` re-runs one of
-`boot-layout encrypt omarchy fonts autologin keymap done`.
+It moves `/boot` onto the EFI partition, encrypts root, installs Omarchy, and resumes itself on tty1 across reboots. It installs
+itself to `/usr/local/bin/omarchy-mac-setup` on first run; after that:
+- `omarchy-mac-setup --status` — where it is; `--step <name>` re-runs one of `boot-layout encrypt omarchy fonts autologin keymap done`
+- `omarchy-mac-setup --abort` — stop the guided run (deleting `/etc/omarchy-mac-setup.conf` also stops the resume unit)
+- log: `/var/log/omarchy-mac-setup.log`
+- root's password is locked once your user has sudo (`--keep-root-password` to keep it)
+
+After install Omarchy lives at `/usr/share/omarchy` (pacman package); `~/.local/share/omarchy` is the source checkout.
 
 ## Phase 4 — verify + personalize (5 min)
 

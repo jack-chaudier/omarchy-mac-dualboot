@@ -29,11 +29,10 @@ Asahi runs a 16K-page kernel. Binaries that assume 4K pages crash with "Unsuppor
 | [220](https://github.com/omarchy-mac/omarchy-mac/issues/220) | Apple Silicon detection grep needs `-a`; Widevine never installed | No DRM video in Chromium until fixed |
 | [217](https://github.com/omarchy-mac/omarchy-mac/issues/217) | Chromium freezes with many tabs | — |
 | [257](https://github.com/omarchy-mac/omarchy-mac/issues/257) | `alarm` user left in `wheel` on some installs | Check `getent group wheel`; remove stray `alarm` user |
-| [100](https://github.com/omarchy-mac/omarchy-mac/issues/100) | Trackpad too sensitive while typing | Hyprland `touchpad { disable_while_typing = true }` |
+| [100](https://github.com/omarchy-mac/omarchy-mac/issues/100) | Trackpad too sensitive while typing | omarchy-mac's default `input.lua` already sets `tap_to_click = false` (its comment notes `disable_while_typing` alone doesn't help on Asahi) |
 
-Package gaps on aarch64 (installer reports them at the end instead of failing): `ghostty` from AUR (needs old zig; use the
-static arm64 release from ghostty.org or stick with Alacritty), `mise` (use `mise-bin`), `paru` (use `paru-bin`), `obs-studio`, 1Password
-(official arm64 tarball exists; AUR PKGBUILD is x86-only).
+Packages omarchy-mac skips on aarch64 (`install/omarchy-aarch64-unavailable.packages`): `obs-studio dotnet-runtime pinta obsidian`.
+Everything else in Omarchy's base set installs (mostly prebuilt from the aarch64 package repo); `mise-bin` is what quattro ships.
 
 ## macOS side
 - macOS 27 changed boot-picker APFS-flag enforcement and the SMC battery ABI. Asahi patched both (installer ≥ 0.8, kernel ≥ 7.0.12).

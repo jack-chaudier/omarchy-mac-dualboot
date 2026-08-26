@@ -12,14 +12,14 @@ compat=$(tr -d '\0' < /proc/device-tree/compatible 2>/dev/null || true)
 [[ $compat == *apple* ]] && ok "Apple Silicon device tree: ${compat%%,*}" || bad "Not an Asahi system (no apple in /proc/device-tree/compatible)"
 [[ $(getconf PAGESIZE) == 16384 ]] && ok "16K page size (expected on Asahi)" || wrn "Page size $(getconf PAGESIZE) — unusual for Asahi"
 uname -r | grep -qi asahi && ok "Kernel: $(uname -r)" || wrn "Kernel $(uname -r) is not an -asahi kernel"
-[[ -f /usr/share/omarchy/version || -f ~/.local/share/omarchy/version ]] && ok "Omarchy version: $(cat /usr/share/omarchy/version ~/.local/share/omarchy/version 2>/dev/null | head -1)" || bad "Omarchy not found"
+if command -v omarchy-version >/dev/null 2>&1; then ok "Omarchy version: $(omarchy-version 2>/dev/null)"; else bad "omarchy-version not found — Omarchy not installed?"; fi
 
 hdr "Graphics"
 if command -v vulkaninfo >/dev/null 2>&1; then
   vulkaninfo --summary 2>/dev/null | grep -qi 'honeykrisp\|apple' && ok "Vulkan: Honeykrisp (vulkan-asahi) present" || wrn "vulkaninfo found but no Apple/Honeykrisp device listed"
 else pacman -Q vulkan-asahi >/dev/null 2>&1 && ok "vulkan-asahi installed" || wrn "vulkan-asahi not installed (Omarchy's vulkan.sh should have added it)"; fi
 pgrep -x Hyprland >/dev/null && ok "Hyprland running" || wrn "Hyprland not running (run from a desktop session to check)"
-if command -v hyprctl >/dev/null 2>&1 && hyprctl monitors 2>/dev/null | grep -q 'refreshRate: 12[0-9]'; then ok "Internal panel at 120 Hz"; else wrn "Could not confirm 120 Hz (hyprctl monitors)"; fi
+if command -v hyprctl >/dev/null 2>&1 && hyprctl -j monitors 2>/dev/null | grep -q '"refreshRate": *12[0-9]'; then ok "Internal panel at 120 Hz"; else wrn "Could not confirm 120 Hz (hyprctl monitors)"; fi
 
 hdr "Network / audio / input"
 nmcli -t -f DEVICE,STATE dev 2>/dev/null | grep -q ':connected' && ok "NetworkManager connected" || bad "No connected NetworkManager device"
@@ -32,12 +32,14 @@ hdr "Storage / boot"
 findmnt -no FSTYPE / | grep -q btrfs && ok "Root is btrfs" || wrn "Root is $(findmnt -no FSTYPE /) — snapshots need btrfs"
 lsblk -no TYPE 2>/dev/null | grep -q crypt && ok "LUKS encryption active" || wrn "No LUKS device (installed with --no-encrypt?)"
 findmnt -no FSTYPE /boot 2>/dev/null | grep -q vfat && ok "/boot is the EFI partition (required before encryption)" || wrn "/boot is not vfat — check omarchy-mac docs/btrfs.md"
-command -v snapper >/dev/null 2>&1 && snapper list >/dev/null 2>&1 && ok "snapper configured" || wrn "snapper not configured"
+[[ -f /etc/snapper/configs/root ]] && ok "snapper root config present (sudo snapper list to see snapshots)" || wrn "snapper not configured"
+if passwd -S root 2>/dev/null | awk '{print $2}' | grep -q '^L'; then ok "root password locked"; else wrn "root password not locked (installed with --keep-root-password?)"; fi
 
 hdr "Known-bug checks (omarchy-mac)"
 getent group wheel | grep -q '\balarm\b' && wrn "stray 'alarm' user in wheel (issue #257) — remove it" || ok "no stray 'alarm' user in wheel"
-grep -qs 'disable_while_typing' ~/.config/hypr/*.conf 2>/dev/null && ok "touchpad disable_while_typing set" || wrn "consider touchpad { disable_while_typing = true } (issue #100)"
-[[ -e /proc/acpi ]] || wrn "/proc/acpi absent → clamshell detection broken upstream (issues #216/#227)"
-ls /etc/systemd/system-sleep/ 2>/dev/null | grep -qi brcm && ok "Wi‑Fi resume hook present" || wrn "No brcmfmac resume hook — Wi‑Fi may wedge after suspend (issue #197): sudo modprobe -r brcmfmac && sudo modprobe brcmfmac"
+grep -qs 'tap_to_click *= *false' ~/.config/hypr/input.lua 2>/dev/null && ok "touchpad tap_to_click=false (omarchy-mac default for issue #100)" || wrn "input.lua lacks tap_to_click=false (issue #100 mitigation)"
+id alarm >/dev/null 2>&1 && wrn "stock 'alarm' user still exists — remove: sudo userdel -r alarm" || ok "stock 'alarm' user removed"
+if [[ -e /proc/acpi ]]; then ok "/proc/acpi present"; else wrn "/proc/acpi absent → clamshell detection broken upstream (issues #216/#227)"; fi
+ls /etc/systemd/system-sleep/ 2>/dev/null | grep -qi brcm && ok "Wi‑Fi resume hook present" || wrn "No brcmfmac resume hook (omarchy-mac ships none, expected) — if Wi‑Fi wedges after suspend (issue #197): sudo modprobe -r brcmfmac && sudo modprobe brcmfmac"
 
 hdr "Summary"; printf '  %d pass, %d warn, %d fail\n' "$pass" "$warn" "$fail"; (( fail == 0 ))
