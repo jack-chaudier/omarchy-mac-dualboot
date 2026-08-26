@@ -22,13 +22,13 @@ Asahi runs a 16K-page kernel. Binaries that assume 4K pages crash with "Unsuppor
 ## Open omarchy-mac bugs relevant to a MacBook Pro (check before/after installing)
 | # | Title | Impact |
 |---|---|---|
-| [197](https://github.com/omarchy-mac/omarchy-mac/issues/197) | Wi‑Fi wedges on every resume from suspend (BCM4387); needs driver reload | Likely affects M1 Pro (BCM4387). Workaround until fixed: `sudo modprobe -r brcmfmac && sudo modprobe brcmfmac` after resume, or a systemd sleep hook |
+| [197](https://github.com/omarchy-mac/omarchy-mac/issues/197) / [255](https://github.com/omarchy-mac/omarchy-mac/issues/255) | Wi‑Fi wedges on every resume from suspend (BCM4387); needs driver reload | Likely affects M1 Pro (BCM4387). Workaround until fixed: `sudo modprobe -r brcmfmac && sudo modprobe brcmfmac` after resume, or a systemd sleep hook |
 | [216](https://github.com/omarchy-mac/omarchy-mac/issues/216) / [227](https://github.com/omarchy-mac/omarchy-mac/issues/227) | Clamshell never engages (reads `/proc/acpi`, absent on Apple Silicon) | Lid-close behaviour with external display wrong |
 | [254](https://github.com/omarchy-mac/omarchy-mac/issues/254) | Backlight fails to come on automatically | Screen dark after boot/resume; use brightness keys |
-| [231](https://github.com/omarchy-mac/omarchy-mac/issues/231) | Installer leaves DNS broken after switching to systemd-resolved | If no DNS after install: `sudo systemctl restart systemd-resolved; resolvectl status` |
+| [231](https://github.com/omarchy-mac/omarchy-mac/issues/231) | Installer leaves DNS broken after switching to systemd-resolved | **Appears fixed on quattro as of 2026-08-26.** If no DNS after install: `sudo systemctl restart systemd-resolved; resolvectl status` |
 | [220](https://github.com/omarchy-mac/omarchy-mac/issues/220) | Apple Silicon detection grep needs `-a`; Widevine never installed | No DRM video in Chromium until fixed |
 | [217](https://github.com/omarchy-mac/omarchy-mac/issues/217) | Chromium freezes with many tabs | — |
-| [257](https://github.com/omarchy-mac/omarchy-mac/issues/257) | `alarm` user left in `wheel` on some installs | Check `getent group wheel`; remove stray `alarm` user |
+| [257](https://github.com/omarchy-mac/omarchy-mac/issues/257) / [256](https://github.com/omarchy-mac/omarchy-mac/issues/256) | `alarm` user left in `wheel`; polkit auth failures | Only affects installs from ~2026-08-23; current quattro has `retire_asahi_admin`. Check `getent group wheel`; `sudo gpasswd -d alarm wheel` |
 | [100](https://github.com/omarchy-mac/omarchy-mac/issues/100) | Trackpad too sensitive while typing | omarchy-mac's default `input.lua` already sets `tap_to_click = false` (its comment notes `disable_while_typing` alone doesn't help on Asahi) |
 
 Packages omarchy-mac skips on aarch64 (`install/omarchy-aarch64-unavailable.packages`): `obs-studio dotnet-runtime pinta obsidian`.

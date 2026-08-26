@@ -26,8 +26,9 @@ Answers (in the order the installer asks):
 | Prompt | Answer |
 |---|---|
 | Main menu | `r` — Resize an existing partition to make space for a new OS |
-| "Enter the new size for your existing partition" | The **new macOS size**, absolute — `preflight.sh` prints the exact number (container total − 300 GB, e.g. `694GB`). Not a delta. Must leave ≥ used + 38 GB. |
-| "Resizing will free up X" confirm | `y` |
+| "Enter the new size for your existing partition" | The **new macOS size**, absolute — `preflight.sh` prints the exact number (container total − 300 GB, e.g. `694GB`). Not a delta. Must leave ≥ used + 38 GB. The installer also prints `Minimum new size: …` — cross-check against preflight's minimum. |
+| "Resizing will free up X" → Continue? | `y` |
+| "Resize complete. Press enter to continue." then main menu again | Enter, then `f` — Install an OS into free space (now the default) |
 | "How much space should be allocated to the new OS?" | default (all of it) |
 | "Choose an OS to install" | **Asahi Alarm Minimal (BTRFS)** — not the Hyprland desktop image; omarchy-mac installs its own |
 | "Enter a name for your OS" | `Asahi Alarm` (this is the boot-picker label) |
@@ -66,7 +67,7 @@ Answers (in the order the script asks):
 |---|---|
 | `Encrypt the disk? [Y/n]` | **Y** (passphrase at boot replaces the login password) |
 | `Username to create` | yours |
-| `Hostname for this machine` | yours |
+| `Hostname for this machine` | yours — the prompt shows a bracketed default `[current]`; Enter keeps it |
 | It prints its plan, then `Start? [Y/n]` | **Y** |
 | `passwd` for the new user | choose |
 | "Build packages with no known aarch64 build?" (gum dialog, during the Omarchy step) | **No** (obs-studio compiles for hours then fails) |
@@ -86,6 +87,7 @@ After install Omarchy lives at `/usr/share/omarchy` (pacman package); `~/.local/
 ```bash
 git clone https://github.com/jack-chaudier/omarchy-mac-dualboot ~/omarchy-mac
 bash ~/omarchy-mac/post/verify.sh
+getent group wheel   # must NOT contain 'alarm' (omarchy-mac #257)
 bash ~/omarchy-mac/post/personal.sh   # your packages / dotfiles (edit first)
 ```
 Then: `omarchy-setup-security-sshd` if you want SSH (Omarchy's firewall closes port 22 by default).

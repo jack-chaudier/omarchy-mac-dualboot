@@ -36,7 +36,7 @@ findmnt -no FSTYPE /boot 2>/dev/null | grep -q vfat && ok "/boot is the EFI part
 if passwd -S root 2>/dev/null | awk '{print $2}' | grep -q '^L'; then ok "root password locked"; else wrn "root password not locked (installed with --keep-root-password?)"; fi
 
 hdr "Known-bug checks (omarchy-mac)"
-getent group wheel | grep -q '\balarm\b' && wrn "stray 'alarm' user in wheel (issue #257) — remove it" || ok "no stray 'alarm' user in wheel"
+getent group wheel 2>/dev/null | grep -q '\balarm\b' && bad "user 'alarm' is in the wheel group — sudo gpasswd -d alarm wheel (https://github.com/omarchy-mac/omarchy-mac/issues/257)" || ok "user 'alarm' not in wheel group"
 grep -qs 'tap_to_click *= *false' ~/.config/hypr/input.lua 2>/dev/null && ok "touchpad tap_to_click=false (omarchy-mac default for issue #100)" || wrn "input.lua lacks tap_to_click=false (issue #100 mitigation)"
 id alarm >/dev/null 2>&1 && wrn "stock 'alarm' user still exists — remove: sudo userdel -r alarm" || ok "stock 'alarm' user removed"
 if [[ -e /proc/acpi ]]; then ok "/proc/acpi present"; else wrn "/proc/acpi absent → clamshell detection broken upstream (issues #216/#227)"; fi
